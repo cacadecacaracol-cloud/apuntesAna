@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematicas aplicadas interactivas</title>
+  <style>
+    :root {
+      --ink: #18222f;
+      --muted: #627085;
+      --paper: #fbfcf7;
+      --panel: #ffffff;
+      --line: #d9e1ea;
+      --nav: #102330;
+      --teal: #0f8a8a;
+      --teal-soft: #e4f6f4;
+      --rose: #d84e72;
+      --rose-soft: #fde8ef;
+      --orange: #c96d26;
+      --orange-soft: #fff0df;
+      --green: #26784a;
+      --green-soft: #e8f6ee;
+      --blue: #3d6fb6;
+      --blue-soft: #e9f0fb;
+      --violet: #6554a4;
+      --violet-soft: #efecfa;
+      --shadow: 0 18px 44px rgba(24, 34, 47, .10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: var(--nav);
+      color: white;
+      padding: 22px 18px;
+      border-right: 1px solid rgba(255,255,255,.12);
+    }
+
+    .brand {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .brand strong {
+      font-size: 1.16rem;
+      line-height: 1.12;
+    }
+
+    .brand span {
+      color: #bad0dc;
+      font-size: .92rem;
+    }
+
+    .love-note {
+      width: fit-content;
+      max-width: 100%;
+      padding: 8px 10px;
+      margin: 0 0 16px;
+      border-radius: 999px;
+      background: rgba(216, 78, 114, .18);
+      color: #ffdbe5;
+      border: 1px solid rgba(255,255,255,.18);
+      font-weight: 800;
+      font-size: .87rem;
+    }
+
+    .progress-shell {
+      height: 9px;
+      background: rgba(255,255,255,.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 22px;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: #55d6be;
+      transition: width .2s ease;
+    }
+
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #edf7fa;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 7px;
+      font-size: .94rem;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255,255,255,.12);
+    }
+
+    nav a span:first-child {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: rgba(255,255,255,.14);
+      font-weight: 900;
+      font-size: .78rem;
+    }
+
+    main { min-width: 0; }
+
+    .topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(251,252,247,.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar strong { min-width: 105px; }
+
+    .jump {
+      flex: 1;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      padding: 8px 10px;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    section {
+      padding: 54px clamp(18px, 4vw, 56px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero {
+      min-height: 96vh;
+      display: grid;
+      align-content: center;
+      gap: 24px;
+      color: white;
+      background:
+        linear-gradient(90deg, rgba(16,35,48,.94), rgba(16,35,48,.78)),
+        repeating-linear-gradient(0deg, transparent 0 36px, rgba(85,214,190,.12) 36px 37px),
+        repeating-linear-gradient(90deg, transparent 0 36px, rgba(216,78,114,.10) 36px 37px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: clamp(18px, 6vw, 86px);
+      bottom: 11%;
+      width: min(42vw, 500px);
+      aspect-ratio: 1.45;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(transparent 49%, rgba(255,255,255,.32) 50%, transparent 51%),
+        linear-gradient(90deg, transparent 49%, rgba(255,255,255,.32) 50%, transparent 51%);
+      transform: rotate(-3deg);
+      opacity: .55;
+    }
+
+    .hero > * {
+      position: relative;
+      z-index: 1;
+      max-width: 930px;
+    }
+
+    .hero .love {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(216,78,114,.22);
+      border: 1px solid rgba(255,255,255,.24);
+      color: #ffe2ea;
+      font-weight: 900;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      color: #dff9f4;
+      font-size: .85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      letter-spacing: 0;
+      line-height: 1.08;
+    }
+
+    h1 {
+      font-size: clamp(2.55rem, 5.8vw, 5.8rem);
+      max-width: 930px;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4vw, 3.45rem);
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: clamp(1.16rem, 1.8vw, 1.5rem);
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .hero p {
+      color: #d8e7ed;
+      font-size: clamp(1.02rem, 1.8vw, 1.22rem);
+      max-width: 770px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      min-height: 42px;
+      background: var(--ink);
+      color: white;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn.secondary {
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn.ghost {
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.24);
+      color: white;
+    }
+
+    .section-head {
+      max-width: 940px;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .panel,
+    .card,
+    .exercise {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 20px; }
+    .card {
+      padding: 16px;
+      min-height: 150px;
+    }
+
+    .formula {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--orange-soft);
+      color: #7b3f11;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: .94em;
+      white-space: nowrap;
+    }
+
+    .formula.teal { background: var(--teal-soft); color: #075d5d; }
+    .formula.rose { background: var(--rose-soft); color: #9f2a4a; }
+    .formula.green { background: var(--green-soft); color: #16552f; }
+    .formula.blue { background: var(--blue-soft); color: #274f89; }
+    .formula.violet { background: var(--violet-soft); color: #45347a; }
+
+    ul.clean {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    li + li { margin-top: 6px; }
+
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--teal);
+      background: var(--teal-soft);
+      border-radius: 0 7px 7px 0;
+    }
+
+    .note p { color: #184f4f; }
+
+    .rules {
+      display: grid;
+      gap: 8px;
+    }
+
+    .rule {
+      display: grid;
+      grid-template-columns: minmax(150px, .85fr) minmax(0, 1.15fr);
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      color: var(--muted);
+    }
+
+    .rule strong { color: var(--ink); }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+      font-size: .9rem;
+      font-weight: 900;
+    }
+
+    input,
+    select {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      padding: 8px 10px;
+      color: var(--ink);
+      font: inherit;
+      min-width: 0;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--teal);
+    }
+
+    .inline-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .canvas-wrap {
+      min-height: 340px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: white;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #eef3f7;
+      color: #38485a;
+      font-size: .88rem;
+      font-weight: 900;
+    }
+
+    .pill.good { background: var(--green-soft); color: var(--green); }
+    .pill.warn { background: var(--orange-soft); color: var(--orange); }
+    .pill.bad { background: var(--rose-soft); color: var(--rose); }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); }
+
+    .steps {
+      counter-reset: step;
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .step {
+      counter-increment: step;
+      position: relative;
+      display: block;
+      min-height: 32px;
+      padding-left: 44px;
+      color: var(--muted);
+    }
+
+    .step::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--ink);
+      color: white;
+      font-weight: 900;
+    }
+
+    .exercise {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      min-height: 205px;
+    }
+
+    .question {
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .feedback {
+      min-height: 28px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #f2f5f8;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .feedback.ok {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .feedback.no {
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-weight: 900;
+    }
+
+    .sign-chart {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .sign-chart div {
+      background: white;
+      min-height: 72px;
+      display: grid;
+      align-content: center;
+      text-align: center;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+    }
+
+    .sign-chart div:last-child { border-right: 0; }
+    .sign-chart strong { font-size: 1.25rem; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 11px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.22rem;
+      margin-top: 2px;
+    }
+
+    .footer {
+      padding: 28px clamp(18px, 4vw, 56px);
+      background: var(--nav);
+      color: white;
+    }
+
+    .footer p { color: #bad0dc; }
+
+    @media (max-width: 980px) {
+      .layout { display: block; }
+      aside { display: none; }
+      .topbar { display: flex; }
+      .grid.two,
+      .grid.three,
+      .inline-controls,
+      .metrics { grid-template-columns: 1fr; }
+      section { padding: 40px 16px; }
+      .hero { min-height: 92vh; }
+      .hero::after {
+        width: 78vw;
+        right: 18px;
+        bottom: 7%;
+        opacity: .28;
+      }
+    }
+
+    @media (max-width: 620px) {
+      h1 { font-size: 2.42rem; }
+      .answer-row { grid-template-columns: 1fr; }
+      .rule { grid-template-columns: 1fr; }
+      .sign-chart { grid-template-columns: 1fr; }
+      .sign-chart div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .sign-chart div:last-child { border-bottom: 0; }
+      canvas { height: 300px; }
+      .canvas-wrap { min-height: 300px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <strong>Matematicas aplicadas interactivas</strong>
+        <span>Funciones, limites, continuidad, derivadas, aplicaciones e integrales.</span>
+      </div>
+      <div class="love-note">loren te quiero mucho ana jaj &lt;3</div>
+      <div class="progress-shell"><div id="progressBar"></div></div>
+      <nav id="sideNav" aria-label="Indice">
+        <a href="#inicio" class="active"><span>0</span><span>Inicio</span></a>
+        <a href="#conceptos"><span>1</span><span>Concepto y dominio</span></a>
+        <a href="#familias"><span>2</span><span>Familias y cortes</span></a>
+        <a href="#transformaciones"><span>3</span><span>Transformaciones</span></a>
+        <a href="#limites"><span>4</span><span>Limites y asintotas</span></a>
+        <a href="#continuidad"><span>5</span><span>Continuidad</span></a>
+        <a href="#derivadas"><span>6</span><span>Derivadas</span></a>
+        <a href="#aplicaciones"><span>7</span><span>Aplicaciones</span></a>
+        <a href="#integrales"><span>8</span><span>Integrales</span></a>
+        <a href="#practica"><span>9</span><span>Practica final</span></a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <strong>Apuntes</strong>
+        <select class="jump" id="mobileJump">
+          <option value="#inicio">Inicio</option>
+          <option value="#conceptos">Concepto y dominio</option>
+          <option value="#familias">Familias y cortes</option>
+          <option value="#transformaciones">Transformaciones</option>
+          <option value="#limites">Limites y asintotas</option>
+          <option value="#continuidad">Continuidad</option>
+          <option value="#derivadas">Derivadas</option>
+          <option value="#aplicaciones">Aplicaciones</option>
+          <option value="#integrales">Integrales</option>
+          <option value="#practica">Practica final</option>
+        </select>
+      </div>
+
+      <section class="hero" id="inicio">
+        <span class="love">loren te quiero mucho ana jaj &lt;3</span>
+        <span class="eyebrow">Selectividad · Matematicas aplicadas</span>
+        <h1>Funciones, limites, derivadas, optimizacion e integrales</h1>
+        <p>
+          Una web de estudio hecha a partir de los apuntes: teoria clara, graficas que se mueven,
+          procedimientos paso a paso y actividades con correccion inmediata.
+        </p>
+        <div class="actions">
+          <a class="btn ghost" href="#conceptos">Empezar</a>
+          <a class="btn ghost" href="#practica">Practicar</a>
+        </div>
+      </section>
+
+      <section id="conceptos">
+        <div class="section-head">
+          <h2>1. Concepto, dominio y recorrido</h2>
+          <p>
+            Una funcion relaciona dos magnitudes: a cada valor permitido de la variable independiente
+            <span class="formula teal">x</span> le corresponde un unico valor de la variable dependiente
+            <span class="formula teal">y=f(x)</span>.
+          </p>
+        </div>
+        <div class="grid three">
+          <article class="card">
+            <h3>Dominio</h3>
+            <p>Conjunto de valores de <span class="formula">x</span> para los que la funcion esta definida.</p>
+            <ul class="clean">
+              <li>En racionales: el denominador no puede ser 0.</li>
+              <li>En raices pares: el radicando debe ser mayor o igual que 0.</li>
+              <li>En logaritmos: el argumento debe ser positivo.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Recorrido</h3>
+            <p>Conjunto de valores que toma <span class="formula">f(x)</span>. En una parabola se lee desde el vertice.</p>
+          </article>
+          <article class="card">
+            <h3>Es funcion si...</h3>
+            <p>Cada valor de <span class="formula">x</span> tiene como maximo una imagen. Si una vertical corta dos veces la grafica, no es funcion.</p>
+          </article>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="panel">
+            <h3>Reglas rapidas de dominio</h3>
+            <div class="rules">
+              <div class="rule"><strong>Polinomica</strong><span><span class="formula green">Dom(f)=R</span>. No tiene restricciones.</span></div>
+              <div class="rule"><strong>Racional</strong><span><span class="formula green">Q(x)≠0</span>. Quitamos los ceros del denominador.</span></div>
+              <div class="rule"><strong>Irracional par</strong><span><span class="formula green">radicando≥0</span>.</span></div>
+              <div class="rule"><strong>Logaritmica</strong><span><span class="formula green">argumento&gt;0</span>.</span></div>
+              <div class="rule"><strong>Exponencial</strong><span>Si la base es positiva y constante, normalmente <span class="formula green">Dom(f)=R</span>.</span></div>
+            </div>
+          </div>
+          <div class="exercise" data-answer="r-{-2,2}">
+            <div class="question">Calcula el dominio de <span class="formula">(4x-2)/(x²-4)</span>.</div>
+            <p>Busca que valores anulan el denominador.</p>
+            <div class="answer-row"><input placeholder="Dominio"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">x²-4=0 tiene dos soluciones.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="familias">
+        <div class="section-head">
+          <h2>2. Familias elementales y cortes</h2>
+          <p>
+            Para representar una funcion miramos su familia, los cortes con los ejes y las caracteristicas
+            que la familia suele traer de serie: vertice, asintotas, crecimiento o dominio.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Explorador de familias</h3>
+            <p>Elige una funcion elemental y cambia sus parametros.</p>
+            <div class="controls">
+              <label>Familia
+                <select id="familySelect">
+                  <option value="linear">Lineal: mx+n</option>
+                  <option value="quadratic">Cuadratica: ax²+bx+c</option>
+                  <option value="inverse">Proporcionalidad inversa: a/(x-h)+k</option>
+                  <option value="exp">Exponencial: aˣ+k</option>
+                  <option value="log">Logaritmica: ln(x-h)+k</option>
+                  <option value="root">Raiz: a√(x-h)+k</option>
+                </select>
+              </label>
+              <div class="inline-controls">
+                <label>A <input id="paramA" type="range" min="-5" max="5" value="1" step="0.1"></label>
+                <label>B/H <input id="paramB" type="range" min="-5" max="5" value="0" step="0.1"></label>
+                <label>C/K <input id="paramC" type="range" min="-6" max="6" value="0" step="0.1"></label>
+              </div>
+            </div>
+            <div class="pills" id="familyStats"></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="familyCanvas" width="720" height="420"></canvas>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:18px">
+          <div class="exercise" data-answer="(1,0);(-3/2,0);(0,-3)">
+            <div class="question">Para <span class="formula">f(x)=2x²+x-3</span>, da los cortes con los ejes.</div>
+            <p>Formato: cortes X y luego corte Y.</p>
+            <div class="answer-row"><input placeholder="Respuesta"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Eje X: f(x)=0. Eje Y: f(0).</div>
+          </div>
+          <div class="exercise" data-answer="pendiente 4 ordenada 2">
+            <div class="question">En <span class="formula">y=4x+2</span>, identifica pendiente y ordenada en el origen.</div>
+            <div class="answer-row"><input placeholder="m y n"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">En y=mx+n, m inclina la recta y n corta el eje Y.</div>
+          </div>
+          <div class="exercise" data-answer="xv=-b/2a">
+            <div class="question">Formula de la coordenada x del vertice de una parabola <span class="formula">ax²+bx+c</span>.</div>
+            <div class="answer-row"><input placeholder="xv ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Aparece mucho en representacion y optimizacion.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="transformaciones">
+        <div class="section-head">
+          <h2>3. Transformaciones de funciones</h2>
+          <p>
+            A partir de una grafica conocida, podemos obtener otras mediante desplazamientos,
+            estiramientos, compresiones e inversiones. La base de los apuntes es: si conoces
+            <span class="formula teal">y=x²</span>, puedes leer muchas parabolas sin empezar de cero.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Transforma la parabola</h3>
+            <p>Modelo: <span class="formula green">y = a(x-h)² + k</span>.</p>
+            <div class="controls">
+              <div class="inline-controls">
+                <label>a <input id="transA" type="range" min="-3" max="3" value="1" step="0.1"></label>
+                <label>h <input id="transH" type="range" min="-5" max="5" value="0" step="0.1"></label>
+                <label>k <input id="transK" type="range" min="-5" max="5" value="0" step="0.1"></label>
+              </div>
+            </div>
+            <div class="pills" id="transStats"></div>
+            <div class="note"><p>Si sumas fuera, sube o baja. Si cambias dentro, se desplaza horizontalmente. Si a es negativa, se invierte.</p></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="transCanvas" width="720" height="420"></canvas>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="exercise" data-answer="sube 2">
+            <div class="question">¿Que transformacion produce <span class="formula">y=x²+2</span> respecto de <span class="formula">y=x²</span>?</div>
+            <div class="answer-row"><input placeholder="Respuesta"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">La constante se suma a toda la funcion.</div>
+          </div>
+          <div class="exercise" data-answer="derecha 3">
+            <div class="question">¿Que hace <span class="formula">y=(x-3)²</span>?</div>
+            <div class="answer-row"><input placeholder="Respuesta"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Dentro del parentesis, el signo se lee al reves.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="limites">
+        <div class="section-head">
+          <h2>4. Limites y asintotas</h2>
+          <p>
+            El limite es el valor al que se acerca una funcion. Puede ser un numero real,
+            <span class="formula">+∞</span>, <span class="formula">-∞</span> o quedar sin existir
+            si los laterales no coinciden.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Indeterminaciones de los apuntes</h3>
+            <div class="rules">
+              <div class="rule"><strong>0/0</strong><span>Factorizamos y simplificamos factores comunes.</span></div>
+              <div class="rule"><strong>k/0</strong><span>Estudiamos limites laterales y signos.</span></div>
+              <div class="rule"><strong>∞/∞</strong><span>Dividimos por la potencia de mayor grado.</span></div>
+              <div class="rule"><strong>∞-∞</strong><span>En raices, suele ayudar multiplicar por el conjugado.</span></div>
+            </div>
+            <div class="note"><p>Asintota vertical: <span class="formula">x=a</span>. Asintota horizontal: <span class="formula">y=b</span>.</p></div>
+          </div>
+          <div class="panel">
+            <h3>Visualiza el limite</h3>
+            <label>Ejemplo
+              <select id="limitSelect">
+                <option value="fact">lim x→2 (x²-4)/(x²-2x)</option>
+                <option value="inf">lim x→∞ (x²-1)/(x³-1)</option>
+                <option value="av">f(x)=2x/(x-3)²</option>
+              </select>
+            </label>
+            <div class="canvas-wrap" style="margin-top:12px">
+              <canvas id="limitCanvas" width="720" height="340"></canvas>
+            </div>
+            <div class="pills" id="limitStats"></div>
+          </div>
+        </div>
+        <div class="grid three" style="margin-top:18px">
+          <div class="exercise" data-answer="2">
+            <div class="question">Calcula <span class="formula">lim x→2 (x²-4)/(x²-2x)</span>.</div>
+            <div class="answer-row"><input placeholder="Resultado"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Factoriza x²-4 y x²-2x.</div>
+          </div>
+          <div class="exercise" data-answer="0">
+            <div class="question">Calcula <span class="formula">lim x→∞ (x²-1)/(x³-1)</span>.</div>
+            <div class="answer-row"><input placeholder="Resultado"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">El denominador tiene mayor grado.</div>
+          </div>
+          <div class="exercise" data-answer="x=3">
+            <div class="question">Asintota vertical de <span class="formula">2x/(x-3)²</span>.</div>
+            <div class="answer-row"><input placeholder="x ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">El punto no pertenece al dominio.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="continuidad">
+        <div class="section-head">
+          <h2>5. Continuidad y discontinuidades</h2>
+          <p>
+            Una funcion es continua en <span class="formula">x=a</span> si existe <span class="formula">f(a)</span>,
+            existe el limite en <span class="formula">a</span> y ambos coinciden.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Tipos que aparecen</h3>
+            <div class="rules">
+              <div class="rule"><strong>Evitable</strong><span>Hay un agujero: el limite existe, pero el valor no coincide o no esta definido.</span></div>
+              <div class="rule"><strong>Salto finito</strong><span>Los laterales son numeros distintos.</span></div>
+              <div class="rule"><strong>Salto infinito</strong><span>Alguna rama se va a infinito.</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Haz continua una funcion a trozos</h3>
+            <p><span class="formula green">f(x)=x+2</span> si x&lt;1, <span class="formula green">f(1)=k</span>, <span class="formula green">f(x)=4-x</span> si x&gt;1.</p>
+            <label style="margin-top:12px">k <input id="contK" type="range" min="-3" max="6" value="0" step="0.1"></label>
+            <div class="canvas-wrap" style="margin-top:12px"><canvas id="contCanvas" width="720" height="340"></canvas></div>
+            <div class="pills" id="contStats"></div>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="exercise" data-answer="3">
+            <div class="question">En la funcion anterior, ¿que valor de <span class="formula">k</span> la hace continua en x=1?</div>
+            <div class="answer-row"><input placeholder="k ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Los dos laterales valen lo mismo.</div>
+          </div>
+          <div class="exercise" data-answer="evitable">
+            <div class="question">Si el limite existe pero <span class="formula">f(a)</span> no coincide con el limite, ¿que discontinuidad es?</div>
+            <div class="answer-row"><input placeholder="Tipo"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Se arregla redefiniendo un solo punto.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="derivadas">
+        <div class="section-head">
+          <h2>6. Derivadas y tangentes</h2>
+          <p>
+            La derivada mide el signo, la pendiente y la velocidad de cambio de una funcion.
+            En una tangente, la pendiente es <span class="formula teal">m=f'(a)</span>.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Tabla esencial</h3>
+            <div class="rules">
+              <div class="rule"><strong>k</strong><span><span class="formula">0</span></span></div>
+              <div class="rule"><strong>xⁿ</strong><span><span class="formula">n·xⁿ⁻¹</span></span></div>
+              <div class="rule"><strong>√x</strong><span><span class="formula">1/(2√x)</span></span></div>
+              <div class="rule"><strong>(f(x))ⁿ</strong><span><span class="formula">n(f(x))ⁿ⁻¹ f'(x)</span></span></div>
+              <div class="rule"><strong>eᶠ</strong><span><span class="formula">eᶠ f'</span></span></div>
+              <div class="rule"><strong>ln(f)</strong><span><span class="formula">f'/f</span></span></div>
+              <div class="rule"><strong>f·g</strong><span><span class="formula">f'g+fg'</span></span></div>
+              <div class="rule"><strong>f/g</strong><span><span class="formula">(f'g-fg')/g²</span></span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Recta tangente</h3>
+            <p>Ejemplo de los apuntes: <span class="formula green">f(x)=x²+x</span>. Tangente en x=a.</p>
+            <label style="margin-top:12px">a <input id="tanX" type="range" min="-5" max="5" value="1" step="0.1"></label>
+            <div class="canvas-wrap" style="margin-top:12px"><canvas id="tanCanvas" width="720" height="340"></canvas></div>
+            <div class="pills" id="tanStats"></div>
+          </div>
+        </div>
+        <div class="grid three" style="margin-top:18px">
+          <div class="exercise" data-answer="15x^4">
+            <div class="question">Deriva <span class="formula">3x⁵</span>.</div>
+            <div class="answer-row"><input placeholder="y' ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Regla de la potencia.</div>
+          </div>
+          <div class="exercise" data-answer="2xcosx-x^2senx">
+            <div class="question">Deriva <span class="formula">x² cos(x)</span>.</div>
+            <div class="answer-row"><input placeholder="y' ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Usa producto: f'g+fg'.</div>
+          </div>
+          <div class="exercise" data-answer="y=3x-1">
+            <div class="question">Tangente a <span class="formula">x²+x</span> en x=1.</div>
+            <div class="answer-row"><input placeholder="y ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">f(1)=2 y f'(1)=3.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="aplicaciones">
+        <div class="section-head">
+          <h2>7. Aplicaciones de las derivadas</h2>
+          <p>
+            En selectividad no basta con derivar: hay que interpretar. La primera derivada da
+            monotonía y extremos; la segunda derivada da curvatura y puntos de inflexión.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Monotonia y curvatura</h3>
+            <p>Funcion guia: <span class="formula green">f(x)=x³-3x²+7</span>.</p>
+            <div class="steps">
+              <div class="step">Derivada primera: <span class="formula">f'(x)=3x²-6x</span>. Se anula en x=0 y x=2.</div>
+              <div class="step">Signos: crece en <span class="formula">(-∞,0)∪(2,+∞)</span> y decrece en <span class="formula">(0,2)</span>.</div>
+              <div class="step">Derivada segunda: <span class="formula">f''(x)=6x-6</span>. Punto de inflexion en x=1.</div>
+            </div>
+            <div class="sign-chart">
+              <div><span>(-∞,0)</span><strong>+</strong><span>crece</span></div>
+              <div><span>(0,2)</span><strong>-</strong><span>decrece</span></div>
+              <div><span>(2,+∞)</span><strong>+</strong><span>crece</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Grafica con extremos e inflexion</h3>
+            <div class="canvas-wrap"><canvas id="appCanvas" width="720" height="340"></canvas></div>
+            <div class="pills">
+              <span class="pill good">Maximo: (0,7)</span>
+              <span class="pill warn">Minimo: (2,3)</span>
+              <span class="pill blue">Inflexion: (1,5)</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="panel">
+            <h3>Problemas de optimizacion</h3>
+            <p>En un enunciado contextualizado hay que traducir:</p>
+            <ul class="clean">
+              <li>Que representa la funcion: beneficio, coste, poblacion, temperatura...</li>
+              <li>Que representa la variable independiente: tiempo, precio, unidades...</li>
+              <li>Que se pregunta: corte con eje X, valor inicial, limite a largo plazo o maximo/minimo.</li>
+            </ul>
+            <div class="note"><p>Una asintota horizontal suele expresar el comportamiento a largo plazo.</p></div>
+          </div>
+          <div class="exercise" data-answer="maximo (0,7) minimo (2,3)">
+            <div class="question">Para <span class="formula">x³-3x²+7</span>, indica maximo y minimo relativos.</div>
+            <div class="answer-row"><input placeholder="Respuesta"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Mira el cambio de signo de f'.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="integrales">
+        <div class="section-head">
+          <h2>8. Integrales y areas</h2>
+          <p>
+            Una integral indefinida da una familia de primitivas <span class="formula teal">F(x)+C</span>.
+            Una integral definida usa Barrow: <span class="formula teal">∫ₐᵇ f(x)dx = F(b)-F(a)</span>.
+          </p>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Integrales inmediatas</h3>
+            <div class="rules">
+              <div class="rule"><strong>∫dx</strong><span><span class="formula">x+C</span></span></div>
+              <div class="rule"><strong>∫xⁿdx</strong><span><span class="formula">xⁿ⁺¹/(n+1)+C</span></span></div>
+              <div class="rule"><strong>∫1/x dx</strong><span><span class="formula">ln|x|+C</span></span></div>
+              <div class="rule"><strong>∫eˣ dx</strong><span><span class="formula">eˣ+C</span></span></div>
+              <div class="rule"><strong>∫aˣ dx</strong><span><span class="formula">aˣ/ln(a)+C</span></span></div>
+              <div class="rule"><strong>∫f'/f dx</strong><span><span class="formula">ln|f|+C</span></span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Area con integral definida</h3>
+            <p>Funcion: <span class="formula green">f(x)=x²+1</span>. Ajusta el intervalo.</p>
+            <div class="inline-controls" style="margin-top:12px">
+              <label>a <input id="areaA" type="range" min="-3" max="3" value="0" step="0.1"></label>
+              <label>b <input id="areaB" type="range" min="-3" max="4" value="2" step="0.1"></label>
+              <label>Rectangulos <input id="areaN" type="range" min="4" max="70" value="24" step="1"></label>
+            </div>
+            <div class="canvas-wrap" style="margin-top:12px"><canvas id="areaCanvas" width="720" height="340"></canvas></div>
+            <div class="metrics">
+              <div class="metric"><span>a</span><strong id="areaAValue">0</strong></div>
+              <div class="metric"><span>b</span><strong id="areaBValue">2</strong></div>
+              <div class="metric"><span>Integral</span><strong id="areaValue">14/3</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid three" style="margin-top:18px">
+          <div class="exercise" data-answer="x^3+c">
+            <div class="question">Calcula <span class="formula">∫3x² dx</span>.</div>
+            <div class="answer-row"><input placeholder="Primitiva"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Piensa que derivada da 3x².</div>
+          </div>
+          <div class="exercise" data-answer="1/2e^2x+3x+c">
+            <div class="question">Primitiva de <span class="formula">e²ˣ+3</span>.</div>
+            <div class="answer-row"><input placeholder="F(x)="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Al integrar e^(2x), divide por 2.</div>
+          </div>
+          <div class="exercise" data-answer="14/3">
+            <div class="question">Calcula <span class="formula">∫₀² (x²+1) dx</span>.</div>
+            <div class="answer-row"><input placeholder="Resultado"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">F(x)=x³/3+x.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="practica">
+        <div class="section-head">
+          <h2>9. Practica final</h2>
+          <p>Ejercicios cortos para repasar el bloque completo.</p>
+        </div>
+        <div class="grid two">
+          <div class="exercise" data-answer="argumento positivo">
+            <div class="question">Condicion de dominio de una funcion logaritmica.</div>
+            <div class="answer-row"><input placeholder="Condicion"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">No se puede hacer logaritmo de cero ni de negativos.</div>
+          </div>
+          <div class="exercise" data-answer="salto finito">
+            <div class="question">Los limites laterales existen como numeros, pero no coinciden. ¿Tipo?</div>
+            <div class="answer-row"><input placeholder="Tipo"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">No se dispara al infinito.</div>
+          </div>
+          <div class="exercise" data-answer="horizontal y=0">
+            <div class="question">Asintota horizontal de <span class="formula">1/x</span>.</div>
+            <div class="answer-row"><input placeholder="Asintota"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Mira que ocurre cuando x tiende a infinito.</div>
+          </div>
+          <div class="exercise" data-answer="convexa">
+            <div class="question">Si <span class="formula">f''(x)&gt;0</span>, la funcion es...</div>
+            <div class="answer-row"><input placeholder="Respuesta"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">En los apuntes se asocia con forma de U.</div>
+          </div>
+          <div class="exercise" data-answer="f'(a)">
+            <div class="question">Pendiente de la recta tangente en x=a.</div>
+            <div class="answer-row"><input placeholder="m ="><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Es la derivada evaluada en el punto.</div>
+          </div>
+          <div class="exercise" data-answer="f(b)-f(a)">
+            <div class="question">Regla de Barrow en una integral definida.</div>
+            <div class="answer-row"><input placeholder="Resultado"><button class="btn check-btn">Comprobar</button></div>
+            <div class="feedback">Realmente es F(b)-F(a), usando una primitiva F.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <h3>Forma de estudiar</h3>
+        <p>Primero identifica la familia, luego el dominio, despues cortes y limites, y finalmente usa derivadas o integrales segun lo que pida el problema.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+    function fmt(n, d = 2) {
+      if (!Number.isFinite(n)) return n > 0 ? "+inf" : "-inf";
+      const v = Math.round(n * 10 ** d) / 10 ** d;
+      return Math.abs(v) < 1e-10 ? "0" : String(v);
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) [a, b] = [b, a % b];
+      return a || 1;
+    }
+
+    function frac(n) {
+      let best = [Math.round(n), 1, Math.abs(n - Math.round(n))];
+      for (let den = 1; den <= 90; den++) {
+        const num = Math.round(n * den);
+        const err = Math.abs(n - num / den);
+        if (err < best[2]) best = [num, den, err];
+      }
+      const sign = best[0] < 0 ? "-" : "";
+      const num = Math.abs(best[0]);
+      const den = best[1];
+      const g = gcd(num, den);
+      return den / g === 1 ? sign + num / g : sign + num / g + "/" + den / g;
+    }
+
+    function norm(v) {
+      return String(v)
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "")
+        .replace(/·|\*/g, "")
+        .replace(/−/g, "-")
+        .replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4").replace(/⁵/g, "^5")
+        .replace(/∞/g, "inf")
+        .replace(/ℝ/g, "r")
+        .replace(/^y=/, "y=")
+        .replace(/^m=/, "")
+        .replace(/^k=/, "")
+        .replace(/^xv=/, "xv=")
+        .replace(/^x=/, "x=");
+    }
+
+    function equivalent(raw, expected) {
+      const a = norm(raw);
+      const e = norm(expected);
+      if (!a) return false;
+      if (a === e) return true;
+      const aliases = {
+        "r-{-2,2}": ["r\\{-2,2}", "rmenos-2y2", "r-{-2;2}", "(-inf,-2)u(-2,2)u(2,inf)", "todosmenos-2y2"],
+        "(1,0);(-3/2,0);(0,-3)": ["(-3/2,0);(1,0);(0,-3)", "(1,0)(-3/2,0)(0,-3)", "x=1yx=-3/2;y=-3"],
+        "pendiente4ordenada2": ["m=4n=2", "m4n2", "pendiente=4ordenada=2"],
+        "xv=-b/2a": ["-b/2a", "x=-b/2a", "xv=-b/(2a)", "-b/(2a)"],
+        "sube2": ["haciaarriba2", "desplazamientovertical2", "sube"],
+        "derecha3": ["desplazamientohorizontalaladerecha3", "aladerecha3", "sevaderecha3"],
+        "x=3": ["3"],
+        "evitable": ["discontinuidadevitable"],
+        "15x^4": ["15*x^4"],
+        "2xcosx-x^2senx": ["2xcos(x)-x^2sen(x)", "2xcosx-x^2sinx", "2xcos(x)-x^2sin(x)"],
+        "y=3x-1": ["3x-1"],
+        "maximo(0,7)minimo(2,3)": ["max(0,7)min(2,3)", "maximoen(0,7)minimoen(2,3)", "maximo(0,7);minimo(2,3)"],
+        "x^3+c": ["x^3", "x^3+c"],
+        "1/2e^2x+3x+c": ["e^2x/2+3x+c", "1/2e^(2x)+3x+c", "(1/2)e^2x+3x+c"],
+        "argumentopositivo": ["argumento>0", "argumentomayorque0", "mayorque0", ">0"],
+        "saltofinito": ["discontinuidadsaltfinito", "saltfinito"],
+        "horizontaly=0": ["y=0", "asintotahorizontaly=0", "horizontal0"],
+        "convexa": ["u", "formadeu"],
+        "f'(a)": ["f'(a)", "derivadaena", "fprima(a)"],
+        "f(b)-f(a)": ["F(b)-F(a)", "fb-fa", "primitivaenbmenosprimitivaena"]
+      };
+      if (aliases[e]?.map(norm).includes(a)) return true;
+      const numericA = Number(a.replace(",", "."));
+      if (Number.isFinite(numericA)) {
+        const parts = e.split("/");
+        if (parts.length === 2) {
+          const numericE = Number(parts[0]) / Number(parts[1]);
+          if (Math.abs(numericA - numericE) < 1e-5) return true;
+        }
+      }
+      return false;
+    }
+
+    function setupExercises() {
+      $$(".exercise").forEach(ex => {
+        const input = $("input", ex);
+        const btn = $(".check-btn", ex);
+        const feedback = $(".feedback", ex);
+        const answer = ex.dataset.answer;
+        const check = () => {
+          const ok = equivalent(input.value, answer);
+          feedback.className = "feedback " + (ok ? "ok" : "no");
+          feedback.textContent = ok ? "Correcto. Bien visto." : "Aun no. Revisa la pista y vuelve a intentarlo.";
+        };
+        btn.addEventListener("click", check);
+        input.addEventListener("keydown", ev => { if (ev.key === "Enter") check(); });
+      });
+    }
+
+    function plot(canvas, bounds) {
+      const ctx = canvas.getContext("2d");
+      const state = { xmin: bounds.xmin, xmax: bounds.xmax, ymin: bounds.ymin, ymax: bounds.ymax };
+      const sx = x => (x - state.xmin) / (state.xmax - state.xmin) * canvas.width;
+      const sy = y => canvas.height - (y - state.ymin) / (state.ymax - state.ymin) * canvas.height;
+      function clear() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      function grid() {
+        ctx.strokeStyle = "#edf1f5";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = Math.ceil(state.xmin); x <= state.xmax; x++) { ctx.moveTo(sx(x), 0); ctx.lineTo(sx(x), canvas.height); }
+        for (let y = Math.ceil(state.ymin); y <= state.ymax; y++) { ctx.moveTo(0, sy(y)); ctx.lineTo(canvas.width, sy(y)); }
+        ctx.stroke();
+        ctx.strokeStyle = "#97a6b5";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx(state.xmin), sy(0)); ctx.lineTo(sx(state.xmax), sy(0));
+        ctx.moveTo(sx(0), sy(state.ymin)); ctx.lineTo(sx(0), sy(state.ymax));
+        ctx.stroke();
+      }
+      function graph(fn, color = "#0f8a8a", width = 3, samples = 850) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        let drawing = false;
+        for (let i = 0; i <= samples; i++) {
+          const x = state.xmin + (state.xmax - state.xmin) * i / samples;
+          const y = fn(x);
+          const ok = Number.isFinite(y) && y > state.ymin - 10 && y < state.ymax + 10;
+          if (!ok) { drawing = false; continue; }
+          if (!drawing) { ctx.moveTo(sx(x), sy(y)); drawing = true; }
+          else ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      function line(x1, y1, x2, y2, color = "#d84e72", width = 2, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(sx(x1), sy(y1));
+        ctx.lineTo(sx(x2), sy(y2));
+        ctx.stroke();
+        ctx.restore();
+      }
+      function point(x, y, color = "#d84e72", r = 5, hollow = false) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx(x), sy(y), r, 0, Math.PI * 2);
+        ctx.fillStyle = hollow ? "#fff" : color;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      function label(text, x, y, color = "#18222f") {
+        ctx.fillStyle = color;
+        ctx.font = "18px Inter, system-ui, sans-serif";
+        ctx.fillText(text, sx(x) + 6, sy(y) - 6);
+      }
+      function area(fn, a, b, n) {
+        const left = Math.min(a, b);
+        const right = Math.max(a, b);
+        const dx = (right - left) / n;
+        ctx.save();
+        ctx.fillStyle = "rgba(15, 138, 138, .18)";
+        ctx.strokeStyle = "rgba(15, 138, 138, .35)";
+        for (let i = 0; i < n; i++) {
+          const x = left + i * dx;
+          const mid = x + dx / 2;
+          const y = fn(mid);
+          ctx.beginPath();
+          ctx.rect(sx(x), sy(Math.max(y, 0)), Math.max(1, sx(x + dx) - sx(x)), Math.abs(sy(y) - sy(0)));
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      return { state, clear, grid, graph, line, point, label, area };
+    }
+
+    const plots = {};
+
+    function drawFamily() {
+      const c = $("#familyCanvas");
+      plots.family ??= plot(c, { xmin: -8, xmax: 8, ymin: -8, ymax: 8 });
+      const p = plots.family;
+      const type = $("#familySelect").value;
+      const Araw = Number($("#paramA").value);
+      const B = Number($("#paramB").value);
+      const C = Number($("#paramC").value);
+      let fn, title, stats = [], asym = [];
+      if (type === "linear") {
+        fn = x => Araw * x + C;
+        title = `y=${fmt(Araw)}x+${fmt(C)}`;
+        stats = ["Dom: R", Araw > 0 ? "Creciente" : Araw < 0 ? "Decreciente" : "Horizontal"];
+      } else if (type === "quadratic") {
+        const A = Math.abs(Araw) < .2 ? .2 : Araw;
+        fn = x => A * x * x + B * x + C;
+        const xv = -B / (2 * A);
+        title = `y=${fmt(A)}x²+${fmt(B)}x+${fmt(C)}`;
+        stats = ["Dom: R", `Vertice (${fmt(xv)}, ${fmt(fn(xv))})`, A > 0 ? "Abre hacia arriba" : "Abre hacia abajo"];
+      } else if (type === "inverse") {
+        fn = x => Math.abs(x - B) < .03 ? NaN : Araw / (x - B) + C;
+        title = `y=${fmt(Araw)}/(x-${fmt(B)})+${fmt(C)}`;
+        stats = [`Dom: R-{${fmt(B)}}`, `A.V. x=${fmt(B)}`, `A.H. y=${fmt(C)}`];
+        asym = [{ x: B }, { y: C }];
+      } else if (type === "exp") {
+        const base = Math.max(.15, Math.abs(Araw) + .15);
+        fn = x => Math.pow(base, x) + C;
+        title = `y=${fmt(base)}ˣ+${fmt(C)}`;
+        stats = ["Dom: R", base > 1 ? "Creciente" : "Decreciente", `A.H. y=${fmt(C)}`];
+        asym = [{ y: C }];
+      } else if (type === "log") {
+        fn = x => x - B <= 0 ? NaN : Math.log(x - B) + C;
+        title = `y=ln(x-${fmt(B)})+${fmt(C)}`;
+        stats = [`Dom: (${fmt(B)},+inf)`, `A.V. x=${fmt(B)}`];
+        asym = [{ x: B }];
+      } else {
+        fn = x => x - B < 0 ? NaN : Araw * Math.sqrt(x - B) + C;
+        title = `y=${fmt(Araw)}√(x-${fmt(B)})+${fmt(C)}`;
+        stats = [`Dom: [${fmt(B)},+inf)`, `Inicio (${fmt(B)}, ${fmt(C)})`];
+      }
+      p.clear(); p.grid();
+      asym.forEach(a => {
+        if ("x" in a) p.line(a.x, p.state.ymin, a.x, p.state.ymax, "#d84e72", 2, [8, 8]);
+        if ("y" in a) p.line(p.state.xmin, a.y, p.state.xmax, a.y, "#d84e72", 2, [8, 8]);
+      });
+      p.graph(fn);
+      p.label(title, p.state.xmin + .4, p.state.ymax - .7);
+      $("#familyStats").innerHTML = stats.map((s, i) => `<span class="pill ${i === 0 ? "good" : i === 1 ? "warn" : "blue"}">${s}</span>`).join("");
+    }
+
+    function drawTransform() {
+      const c = $("#transCanvas");
+      plots.trans ??= plot(c, { xmin: -8, xmax: 8, ymin: -8, ymax: 8 });
+      const p = plots.trans;
+      const a = Number($("#transA").value) || .1;
+      const h = Number($("#transH").value);
+      const k = Number($("#transK").value);
+      const f = x => a * (x - h) * (x - h) + k;
+      p.clear(); p.grid();
+      p.graph(x => x * x, "#97a6b5", 2);
+      p.graph(f, "#0f8a8a", 3);
+      p.point(h, k, "#d84e72", 6);
+      p.label(`y=${fmt(a)}(x-${fmt(h)})²+${fmt(k)}`, p.state.xmin + .4, p.state.ymax - .8);
+      $("#transStats").innerHTML = `
+        <span class="pill good">Vertice (${fmt(h)}, ${fmt(k)})</span>
+        <span class="pill warn">${a > 0 ? "Abre hacia arriba" : "Inversion: abre hacia abajo"}</span>
+        <span class="pill blue">${Math.abs(a) > 1 ? "Estirada" : Math.abs(a) < 1 ? "Comprimida" : "Escala normal"}</span>
+      `;
+    }
+
+    function drawLimit() {
+      const c = $("#limitCanvas");
+      plots.limit ??= plot(c, { xmin: -8, xmax: 8, ymin: -8, ymax: 8 });
+      const p = plots.limit;
+      const kind = $("#limitSelect").value;
+      let fn, stats, holes = [], asym = [];
+      if (kind === "fact") {
+        fn = x => Math.abs(x - 2) < .03 || Math.abs(x) < .03 ? NaN : (x * x - 4) / (x * x - 2 * x);
+        stats = ["0/0", "Limite = 2", "Hueco en x=2"];
+        holes = [[2, 2]];
+      } else if (kind === "inf") {
+        fn = x => Math.abs(x - 1) < .03 ? NaN : (x * x - 1) / (x * x * x - 1);
+        stats = ["∞/∞", "Limite en infinito = 0", "A.H. y=0"];
+        asym = [{ y: 0 }];
+      } else {
+        fn = x => Math.abs(x - 3) < .04 ? NaN : 2 * x / ((x - 3) * (x - 3));
+        stats = ["k/0", "A.V. x=3", "La funcion se dispara"];
+        asym = [{ x: 3 }, { y: 0 }];
+      }
+      p.clear(); p.grid();
+      asym.forEach(a => {
+        if ("x" in a) p.line(a.x, p.state.ymin, a.x, p.state.ymax, "#d84e72", 2, [8, 8]);
+        if ("y" in a) p.line(p.state.xmin, a.y, p.state.xmax, a.y, "#d84e72", 2, [8, 8]);
+      });
+      p.graph(fn, "#6554a4", 3);
+      holes.forEach(([x, y]) => p.point(x, y, "#d84e72", 6, true));
+      $("#limitStats").innerHTML = stats.map((s, i) => `<span class="pill ${i === 1 ? "good" : "warn"}">${s}</span>`).join("");
+    }
+
+    function drawContinuity() {
+      const c = $("#contCanvas");
+      plots.cont ??= plot(c, { xmin: -3, xmax: 5, ymin: -2, ymax: 7 });
+      const p = plots.cont;
+      const k = Number($("#contK").value);
+      p.clear(); p.grid();
+      p.graph(x => x < 1 ? x + 2 : NaN, "#0f8a8a", 3);
+      p.graph(x => x > 1 ? 4 - x : NaN, "#0f8a8a", 3);
+      p.point(1, 3, "#d84e72", 6, true);
+      p.point(1, k, "#26784a", 6);
+      p.line(1, p.state.ymin, 1, p.state.ymax, "#97a6b5", 1.5, [4, 6]);
+      const ok = Math.abs(k - 3) < .06;
+      $("#contStats").innerHTML = `
+        <span class="pill">lim izq = 3</span>
+        <span class="pill">lim der = 3</span>
+        <span class="pill ${ok ? "good" : "bad"}">${ok ? "Continua" : "No continua"}</span>
+      `;
+    }
+
+    function drawTangent() {
+      const c = $("#tanCanvas");
+      plots.tan ??= plot(c, { xmin: -6, xmax: 6, ymin: -8, ymax: 14 });
+      const p = plots.tan;
+      const a = Number($("#tanX").value);
+      const f = x => x * x + x;
+      const fp = x => 2 * x + 1;
+      const y0 = f(a);
+      const m = fp(a);
+      p.clear(); p.grid();
+      p.graph(f, "#0f8a8a", 3);
+      p.graph(x => m * (x - a) + y0, "#d84e72", 2.6);
+      p.point(a, y0, "#d84e72", 6);
+      $("#tanStats").innerHTML = `
+        <span class="pill good">a=${fmt(a)}</span>
+        <span class="pill warn">m=f'(a)=${fmt(m)}</span>
+        <span class="pill blue">y=${fmt(m)}x+${fmt(y0 - m * a)}</span>
+      `;
+    }
+
+    function drawApp() {
+      const c = $("#appCanvas");
+      plots.app ??= plot(c, { xmin: -3, xmax: 5, ymin: -2, ymax: 12 });
+      const p = plots.app;
+      const f = x => x * x * x - 3 * x * x + 7;
+      p.clear(); p.grid();
+      p.graph(f, "#0f8a8a", 3);
+      p.point(0, 7, "#26784a", 6);
+      p.point(2, 3, "#c96d26", 6);
+      p.point(1, 5, "#3d6fb6", 6);
+      p.line(1, p.state.ymin, 1, p.state.ymax, "#3d6fb6", 2, [7, 7]);
+      p.label("max", .1, 7, "#26784a");
+      p.label("min", 2.1, 3, "#c96d26");
+      p.label("PI", 1.1, 5, "#3d6fb6");
+    }
+
+    function drawArea() {
+      const c = $("#areaCanvas");
+      plots.area ??= plot(c, { xmin: -4, xmax: 5, ymin: -1, ymax: 14 });
+      const p = plots.area;
+      let a = Number($("#areaA").value);
+      let b = Number($("#areaB").value);
+      if (Math.abs(a - b) < .1) b = a + .1;
+      const n = Number($("#areaN").value);
+      const f = x => x * x + 1;
+      const F = x => x * x * x / 3 + x;
+      const exact = F(b) - F(a);
+      p.clear(); p.grid();
+      p.area(f, a, b, n);
+      p.graph(f, "#0f8a8a", 3);
+      p.line(a, p.state.ymin, a, f(a), "#d84e72", 2, [5, 5]);
+      p.line(b, p.state.ymin, b, f(b), "#d84e72", 2, [5, 5]);
+      p.point(a, f(a), "#d84e72", 5);
+      p.point(b, f(b), "#d84e72", 5);
+      $("#areaAValue").textContent = fmt(a, 1);
+      $("#areaBValue").textContent = fmt(b, 1);
+      $("#areaValue").textContent = frac(exact);
+    }
+
+    function setupNavigation() {
+      const links = $$("nav a");
+      const sections = links.map(a => $(a.getAttribute("href"))).filter(Boolean);
+      const progress = $("#progressBar");
+      function update() {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        progress.style.width = `${Math.max(0, Math.min(100, scrollY / max * 100))}%`;
+        let current = sections[0]?.id;
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= 130) current = section.id;
+        }
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
+      }
+      document.addEventListener("scroll", update, { passive: true });
+      update();
+      $("#mobileJump").addEventListener("change", ev => { location.hash = ev.target.value; });
+    }
+
+    function setupControls() {
+      ["familySelect", "paramA", "paramB", "paramC"].forEach(id => $("#" + id).addEventListener("input", drawFamily));
+      ["transA", "transH", "transK"].forEach(id => $("#" + id).addEventListener("input", drawTransform));
+      $("#limitSelect").addEventListener("input", drawLimit);
+      $("#contK").addEventListener("input", drawContinuity);
+      $("#tanX").addEventListener("input", drawTangent);
+      ["areaA", "areaB", "areaN"].forEach(id => $("#" + id).addEventListener("input", drawArea));
+      window.addEventListener("resize", () => {
+        drawFamily(); drawTransform(); drawLimit(); drawContinuity(); drawTangent(); drawApp(); drawArea();
+      });
+    }
+
+    function init() {
+      setupNavigation();
+      setupExercises();
+      setupControls();
+      drawFamily();
+      drawTransform();
+      drawLimit();
+      drawContinuity();
+      drawTangent();
+      drawApp();
+      drawArea();
+    }
+
+    init();
+  </script>
+</body>
+</html>
